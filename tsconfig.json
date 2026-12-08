@@ -5,7 +5,6 @@
     "declaration": true,
     "esModuleInterop": true,
     "incremental": true,
-    "jsx": "react",
     "lib": ["DOM", "DOM.Iterable", "ES2022"],
     "module": "esnext",
     "moduleResolution": "bundler",
