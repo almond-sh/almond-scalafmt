@@ -94,6 +94,48 @@ describe('applyFormatResponse', () => {
     expect(cell.sharedModel.getSource()).toBe('val x = 1');
   });
 
+  it('only edits the part of the cell that changed', () => {
+    const { pending, key, cell } = setup();
+    const shared = cell.sharedModel;
+    const changes: unknown[] = [];
+    shared.changed.connect((_: unknown, change: { sourceChange?: unknown }) => {
+      if (change.sourceChange) {
+        changes.push(change.sourceChange);
+      }
+    });
+    expect(
+      applyFormatResponse(pending, {
+        key,
+        initial_code: 'val  x=1',
+        code: 'val x = 1'
+      })
+    ).toBe('formatted');
+    expect(shared.getSource()).toBe('val x = 1');
+    expect(changes).toEqual([
+      [{ retain: 4 }, { insert: 'x = ' }, { delete: 3 }]
+    ]);
+  });
+
+  it('formats cells in a single undo step of its own', () => {
+    const { pending, key, cell } = setup();
+    const shared = cell.sharedModel;
+    // Typed right before formatting
+    shared.updateSource(8, 8, '0');
+    pending.get(key)!.source = 'val  x=10';
+    expect(
+      applyFormatResponse(pending, {
+        key,
+        initial_code: 'val  x=10',
+        code: 'val x = 10'
+      })
+    ).toBe('formatted');
+    expect(shared.canUndo()).toBe(true);
+    shared.undo();
+    expect(shared.getSource()).toBe('val  x=10');
+    shared.undo();
+    expect(shared.getSource()).toBe('val  x=1');
+  });
+
   it('reports cells scalafmt left as is as unchanged', () => {
     const { pending, key, cell } = setup();
     expect(

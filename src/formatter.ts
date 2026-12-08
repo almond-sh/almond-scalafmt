@@ -124,7 +124,43 @@ export function applyFormatResponse(
   if (current !== entry.source || !isEditable(entry.model)) {
     return 'stale';
   }
+  // Make the formatting an undo step of its own, rather than merging it with
+  // edits made right before or after it. The undo manager is only exposed by
+  // the actual implementation of shared cells (YBaseCell from @jupyter/ydoc).
+  const { undoManager } = shared as {
+    undoManager?: { stopCapturing(): void } | null;
+  };
+  undoManager?.stopCapturing();
   // Single transaction, so that this can be undone in one step
-  shared.setSource(response.code);
+  replaceSource(shared, current, response.code);
+  undoManager?.stopCapturing();
   return 'formatted';
+}
+
+/**
+ * Replace the source of a cell, only editing the part that changed, so that
+ * cursors and selections around it are kept.
+ */
+function replaceSource(
+  shared: ICellModel['sharedModel'],
+  current: string,
+  updated: string
+): void {
+  const maxLength = Math.min(current.length, updated.length);
+  let start = 0;
+  while (start < maxLength && current[start] === updated[start]) {
+    start++;
+  }
+  let end = 0;
+  while (
+    end < maxLength - start &&
+    current[current.length - 1 - end] === updated[updated.length - 1 - end]
+  ) {
+    end++;
+  }
+  shared.updateSource(
+    start,
+    current.length - end,
+    updated.slice(start, updated.length - end)
+  );
 }
