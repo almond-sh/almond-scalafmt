@@ -165,6 +165,18 @@ const plugin: JupyterFrontEndPlugin<void> = {
       }
     });
 
+    // Let menus, toolbars, … update the state of the commands
+    const notifyCommandsChanged = (): void => {
+      app.commands.notifyCommandChanged(CommandIDs.formatSelectedCells);
+      app.commands.notifyCommandChanged(CommandIDs.formatAllCells);
+    };
+    tracker.currentChanged.connect(notifyCommandsChanged);
+    app.shell.currentChanged?.connect(notifyCommandsChanged);
+    tracker.widgetAdded.connect((_, panel) => {
+      panel.sessionContext.kernelChanged.connect(notifyCommandsChanged);
+      panel.sessionContext.statusChanged.connect(notifyCommandsChanged);
+    });
+
     if (palette) {
       const category = trans.__('Scala');
       palette.addItem({ command: CommandIDs.formatSelectedCells, category });
