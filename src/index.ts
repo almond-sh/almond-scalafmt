@@ -54,8 +54,18 @@ const plugin: JupyterFrontEndPlugin<void> = {
   ): void => {
     const trans = (translator ?? nullTranslator).load('almond_scalafmt');
 
-    const isEnabled = (): boolean =>
-      tracker.currentWidget !== null && isScalaNotebook(tracker.currentWidget);
+    /**
+     * The current notebook, if it is the current widget of the main area.
+     */
+    const getCurrentNotebook = (): NotebookPanel | null => {
+      const panel = tracker.currentWidget;
+      return panel !== null && panel === app.shell.currentWidget ? panel : null;
+    };
+
+    const isEnabled = (): boolean => {
+      const panel = getCurrentNotebook();
+      return panel !== null && isScalaNotebook(panel);
+    };
 
     async function formatCells(
       panel: NotebookPanel,
@@ -131,7 +141,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
       isEnabled,
       describedBy: { args: {} },
       execute: () => {
-        const panel = tracker.currentWidget;
+        const panel = getCurrentNotebook();
         if (!panel) {
           return;
         }
@@ -151,7 +161,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
       isEnabled,
       describedBy: { args: {} },
       execute: () => {
-        const panel = tracker.currentWidget;
+        const panel = getCurrentNotebook();
         if (!panel?.model) {
           return;
         }
