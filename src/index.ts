@@ -15,7 +15,7 @@ import {
   getScalafmtConf,
   IFormatResponseContent
 } from './formatter';
-import { isScalaNotebook } from './notebook';
+import { canFormat, isScalaNotebook } from './notebook';
 
 namespace CommandIDs {
   export const formatSelectedCells = 'almond:scalafmt-current-cell';
@@ -52,15 +52,21 @@ const plugin: JupyterFrontEndPlugin<void> = {
       return panel !== null && isScalaNotebook(panel);
     };
 
-    const isEnabled = (): boolean =>
-      isVisible() && !!getCurrentNotebook()?.sessionContext.session?.kernel;
+    const isEnabled = (): boolean => {
+      const panel = getCurrentNotebook();
+      return panel !== null && isScalaNotebook(panel) && canFormat(panel);
+    };
 
     async function formatCells(
       panel: NotebookPanel,
       cells: Iterable<ICellModel>
     ): Promise<void> {
+      // Commands can be executed even when disabled
+      if (!panel.model || panel.model.readOnly) {
+        return;
+      }
       const kernel = panel.sessionContext.session?.kernel;
-      if (!kernel || !panel.model) {
+      if (!canFormat(panel) || !kernel) {
         Notification.warning(trans.__('No kernel available to run scalafmt'), {
           autoClose: 3000
         });
@@ -79,19 +85,19 @@ const plugin: JupyterFrontEndPlugin<void> = {
         stale: 0,
         unknown: 0
       };
-      const future = kernel.sendShellMessage(
-        createFormatRequest(kernel, pending, getScalafmtConf(panel.model)),
-        true,
-        true
-      );
-      future.onIOPub = msg => {
-        if ((msg.header.msg_type as string) === 'format_response') {
-          const response = msg.content as unknown as IFormatResponseContent;
-          counts[applyFormatResponse(pending, response)]++;
-        }
-      };
-
       try {
+        // Throws if the kernel is dead or disposed
+        const future = kernel.sendShellMessage(
+          createFormatRequest(kernel, pending, getScalafmtConf(panel.model)),
+          true,
+          true
+        );
+        future.onIOPub = msg => {
+          if ((msg.header.msg_type as string) === 'format_response') {
+            const response = msg.content as unknown as IFormatResponseContent;
+            counts[applyFormatResponse(pending, response)]++;
+          }
+        };
         await future.done;
       } catch (reason) {
         console.error('scalafmt request failed', reason);

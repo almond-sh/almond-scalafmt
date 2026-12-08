@@ -49,3 +49,18 @@ export function isScalaNotebook(panel: NotebookPanel): boolean {
   const language = getKernelLanguage(panel);
   return language === undefined || language === 'scala';
 }
+
+/**
+ * Whether the cells of the notebook can be formatted: it must be editable,
+ * and have a kernel that is alive.
+ */
+export function canFormat(panel: NotebookPanel): boolean {
+  const kernel = panel.sessionContext.session?.kernel;
+  return (
+    !!panel.model &&
+    !panel.model.readOnly &&
+    !!kernel &&
+    !kernel.isDisposed &&
+    kernel.status !== 'dead'
+  );
+}

@@ -1,10 +1,15 @@
 import { NotebookModel, NotebookPanel } from '@jupyterlab/notebook';
 
-import { getKernelLanguage, isScalaNotebook } from '../notebook';
+import { canFormat, getKernelLanguage, isScalaNotebook } from '../notebook';
 
 function createPanel(
   metadata: Record<string, any>,
-  kernel?: { name: string; language?: string }
+  kernel?: {
+    name: string;
+    language?: string;
+    status?: string;
+    isDisposed?: boolean;
+  }
 ): NotebookPanel {
   const model = new NotebookModel();
   for (const [key, value] of Object.entries(metadata)) {
@@ -17,7 +22,15 @@ function createPanel(
   return {
     model,
     sessionContext: {
-      session: kernel ? { kernel: { name: kernel.name } } : null,
+      session: kernel
+        ? {
+            kernel: {
+              name: kernel.name,
+              status: kernel.status ?? 'idle',
+              isDisposed: kernel.isDisposed ?? false
+            }
+          }
+        : null,
       specsManager: { specs: { default: kernel?.name ?? '', kernelspecs } }
     }
   } as unknown as NotebookPanel;
@@ -93,5 +106,29 @@ describe('isScalaNotebook', () => {
     expect(
       isScalaNotebook(createPanel({ language_info: { name: 'python' } }))
     ).toBe(false);
+  });
+});
+
+describe('canFormat', () => {
+  const kernel = { name: 'scala', language: 'scala' };
+
+  it('requires a kernel that is alive', () => {
+    expect(canFormat(createPanel({}, kernel))).toBe(true);
+    expect(canFormat(createPanel({}, { ...kernel, status: 'busy' }))).toBe(
+      true
+    );
+    expect(canFormat(createPanel({}))).toBe(false);
+    expect(canFormat(createPanel({}, { ...kernel, status: 'dead' }))).toBe(
+      false
+    );
+    expect(canFormat(createPanel({}, { ...kernel, isDisposed: true }))).toBe(
+      false
+    );
+  });
+
+  it('requires an editable notebook', () => {
+    const panel = createPanel({}, kernel);
+    panel.model!.readOnly = true;
+    expect(canFormat(panel)).toBe(false);
   });
 });
