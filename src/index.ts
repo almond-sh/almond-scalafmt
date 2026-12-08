@@ -89,7 +89,8 @@ const plugin: JupyterFrontEndPlugin<void> = {
       // Why cells failed to be formatted
       const errors: string[] = [];
       // Tell users formatting is running if it takes a while, like when
-      // almond downloads scalafmt the first time
+      // almond downloads scalafmt the first time. The kernel keeps running
+      // if the notebook is closed meanwhile, so stop telling it then.
       let progressId: string | null = null;
       const progressTimer = setTimeout(() => {
         progressId = Notification.emit(
@@ -98,6 +99,14 @@ const plugin: JupyterFrontEndPlugin<void> = {
           { autoClose: false }
         );
       }, 1000);
+      const stopProgress = (): void => {
+        clearTimeout(progressTimer);
+        if (progressId !== null) {
+          Notification.dismiss(progressId);
+          progressId = null;
+        }
+      };
+      panel.disposed.connect(stopProgress);
       let outcome: RequestOutcome;
       try {
         outcome = await sendFormatRequest(
@@ -131,10 +140,8 @@ const plugin: JupyterFrontEndPlugin<void> = {
         });
         return;
       } finally {
-        clearTimeout(progressTimer);
-        if (progressId !== null) {
-          Notification.dismiss(progressId);
-        }
+        panel.disposed.disconnect(stopProgress);
+        stopProgress();
       }
 
       if (panel.isDisposed) {
@@ -232,10 +239,19 @@ const plugin: JupyterFrontEndPlugin<void> = {
     };
     tracker.currentChanged.connect(notifyCommandsChanged);
     app.shell.currentChanged?.connect(notifyCommandsChanged);
-    tracker.widgetAdded.connect((_, panel) => {
-      panel.sessionContext.kernelChanged.connect(notifyCommandsChanged);
-      panel.sessionContext.statusChanged.connect(notifyCommandsChanged);
-    });
+    // Kernel changes of background notebooks don't affect the commands, which
+    // get updated anyway when such a notebook becomes the current one
+    const watchKernel = (panel: NotebookPanel): void => {
+      const onKernelChanged = (): void => {
+        if (panel === getCurrentNotebook()) {
+          notifyCommandsChanged();
+        }
+      };
+      panel.sessionContext.kernelChanged.connect(onKernelChanged);
+      panel.sessionContext.statusChanged.connect(onKernelChanged);
+    };
+    tracker.forEach(watchKernel);
+    tracker.widgetAdded.connect((_, panel) => watchKernel(panel));
 
     if (palette) {
       const category = trans.__('Scala');
