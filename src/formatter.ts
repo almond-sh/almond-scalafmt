@@ -44,13 +44,23 @@ export function getScalafmtConf(model: INotebookModel): JSONObject {
 }
 
 /**
- * Collect the non-empty code cells among `cells`.
+ * Whether a cell can be edited, as per its `editable` metadata.
+ */
+export function isEditable(model: ICellModel): boolean {
+  return model.getMetadata('editable') !== false;
+}
+
+/**
+ * Collect the non-empty, editable code cells among `cells`.
  */
 export function collectCells(cells: Iterable<ICellModel>): PendingCells {
   const pending: PendingCells = new Map();
   for (const model of cells) {
+    if (model.type !== 'code' || !isEditable(model)) {
+      continue;
+    }
     const source = model.sharedModel.getSource();
-    if (model.type === 'code' && source.trim().length > 0) {
+    if (source.trim().length > 0) {
       pending.set(model.id, { model, source });
     }
   }
@@ -85,21 +95,26 @@ export function createFormatRequest(
 /**
  * Apply a `format_response` to the matching pending cell.
  *
- * The cell is left untouched if its code changed since the request was sent.
+ * The cell is left untouched if it was deleted, made read-only, or if its
+ * code changed, since the request was sent.
  */
 export function applyFormatResponse(
   pending: PendingCells,
   response: IFormatResponseContent
 ): FormatOutcome {
   const entry = pending.get(response.key);
-  if (!entry || response.initial_code !== entry.source) {
+  if (
+    !entry ||
+    response.initial_code !== entry.source ||
+    entry.model.isDisposed
+  ) {
     return 'unknown';
   }
   if (response.code === null || response.code === undefined) {
     return 'failed';
   }
   const shared = entry.model.sharedModel;
-  if (shared.getSource() !== entry.source) {
+  if (shared.getSource() !== entry.source || !isEditable(entry.model)) {
     return 'stale';
   }
   if (response.code === entry.source) {

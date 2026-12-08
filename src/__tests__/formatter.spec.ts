@@ -14,7 +14,13 @@ function createNotebook(): NotebookModel {
     { cell_type: 'code', source: 'val  x=1' },
     { cell_type: 'markdown', source: '# Title' },
     { cell_type: 'code', source: '  \n' },
-    { cell_type: 'code', source: 'def f( a:Int )=a' }
+    { cell_type: 'code', source: 'def f( a:Int )=a' },
+    { cell_type: 'raw', source: 'val  z=3' },
+    {
+      cell_type: 'code',
+      source: 'val  locked=1',
+      metadata: { editable: false }
+    }
   ]);
   return model;
 }
@@ -35,7 +41,7 @@ describe('getScalafmtConf', () => {
 });
 
 describe('collectCells', () => {
-  it('only keeps non-empty code cells', () => {
+  it('only keeps non-empty, editable code cells', () => {
     const model = createNotebook();
     const pending = collectCells(model.cells);
     expect(Array.from(pending.values(), e => e.source)).toEqual([
@@ -111,6 +117,34 @@ describe('applyFormatResponse', () => {
       })
     ).toBe('failed');
     expect(cell.sharedModel.getSource()).toBe('val  x=1');
+  });
+
+  it('leaves cells made read-only in the meantime untouched', () => {
+    const { pending, key, cell } = setup();
+    cell.setMetadata('editable', false);
+    expect(
+      applyFormatResponse(pending, {
+        key,
+        initial_code: 'val  x=1',
+        code: 'val x = 1'
+      })
+    ).toBe('stale');
+    expect(cell.sharedModel.getSource()).toBe('val  x=1');
+  });
+
+  it('ignores responses for cells deleted in the meantime', () => {
+    const model = createNotebook();
+    const pending = collectCells(model.cells);
+    const [key, { model: cell }] = pending.entries().next().value!;
+    model.sharedModel.deleteCell(0);
+    expect(cell.isDisposed).toBe(true);
+    expect(
+      applyFormatResponse(pending, {
+        key,
+        initial_code: 'val  x=1',
+        code: 'val x = 1'
+      })
+    ).toBe('unknown');
   });
 
   it('ignores responses for unknown cells', () => {
