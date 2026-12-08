@@ -88,6 +88,16 @@ const plugin: JupyterFrontEndPlugin<void> = {
       };
       // Why cells failed to be formatted
       const errors: string[] = [];
+      // Tell users formatting is running if it takes a while, like when
+      // almond downloads scalafmt the first time
+      let progressId: string | null = null;
+      const progressTimer = setTimeout(() => {
+        progressId = Notification.emit(
+          trans.__('Formatting with scalafmt…'),
+          'in-progress',
+          { autoClose: false }
+        );
+      }, 1000);
       let outcome: RequestOutcome;
       try {
         outcome = await sendFormatRequest(
@@ -120,6 +130,11 @@ const plugin: JupyterFrontEndPlugin<void> = {
           autoClose: 5000
         });
         return;
+      } finally {
+        clearTimeout(progressTimer);
+        if (progressId !== null) {
+          Notification.dismiss(progressId);
+        }
       }
 
       if (panel.isDisposed) {
