@@ -68,7 +68,7 @@ test('should format Scala cells with scalafmt', async ({ page }) => {
 
   await test.step('undo the formatting in one step', async () => {
     await page.notebook.enterCellEditingMode(0);
-    await page.keyboard.press('Control+z');
+    await page.keyboard.press('ControlOrMeta+z');
     await expect.poll(() => getSource(page, 0)).toBe('val  x=List( 1,2 ,3)');
   });
 });

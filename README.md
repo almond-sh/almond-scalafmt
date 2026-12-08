@@ -34,7 +34,27 @@ Keyboard shortcuts can be assigned to them in _Settings > Settings Editor > Keyb
 To revert the formatting of a cell, put the cursor in this cell, and hit the undo shortcut
 (<kbd>Ctrl</kbd>+<kbd>Z</kbd>, or <kbd>Cmd</kbd>+<kbd>Z</kbd> on macOS).
 
-Cells edited while scalafmt is running are left untouched.
+Cells edited while scalafmt is running are left untouched, as are read-only cells.
+
+## Configuration
+
+scalafmt can be configured via the `scalafmt` key of the notebook metadata
+(_Property Inspector_ in the right sidebar, then _Advanced Tools_), whose value is a JSON object
+holding [scalafmt settings](https://scalameta.org/scalafmt/docs/configuration.html).
+Settings can be nested, or use dotted keys like in `.scalafmt.conf` files:
+
+```json
+{
+  "scalafmt": {
+    "maxColumn": 80,
+    "rewrite.rules": ["RedundantBraces"],
+    "align": { "preset": "more" }
+  }
+}
+```
+
+Unless set there, almond uses its default scalafmt version, and a dialect matching the Scala
+version of the kernel.
 
 ## Uninstall
 
