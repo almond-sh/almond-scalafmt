@@ -239,10 +239,19 @@ const plugin: JupyterFrontEndPlugin<void> = {
     };
     tracker.currentChanged.connect(notifyCommandsChanged);
     app.shell.currentChanged?.connect(notifyCommandsChanged);
-    tracker.widgetAdded.connect((_, panel) => {
-      panel.sessionContext.kernelChanged.connect(notifyCommandsChanged);
-      panel.sessionContext.statusChanged.connect(notifyCommandsChanged);
-    });
+    // Kernel changes of background notebooks don't affect the commands, which
+    // get updated anyway when such a notebook becomes the current one
+    const watchKernel = (panel: NotebookPanel): void => {
+      const onKernelChanged = (): void => {
+        if (panel === getCurrentNotebook()) {
+          notifyCommandsChanged();
+        }
+      };
+      panel.sessionContext.kernelChanged.connect(onKernelChanged);
+      panel.sessionContext.statusChanged.connect(onKernelChanged);
+    };
+    tracker.forEach(watchKernel);
+    tracker.widgetAdded.connect((_, panel) => watchKernel(panel));
 
     if (palette) {
       const category = trans.__('Scala');
