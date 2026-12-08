@@ -5,7 +5,8 @@ import {
   applyFormatResponse,
   collectCells,
   createFormatRequest,
-  getScalafmtConf
+  getScalafmtConf,
+  parseFormatResponse
 } from '../formatter';
 
 function createNotebook(): NotebookModel {
@@ -35,8 +36,10 @@ describe('getScalafmtConf', () => {
 
   it('ignores non-object metadata', () => {
     const model = createNotebook();
-    model.setMetadata('scalafmt', ['maxColumn']);
-    expect(getScalafmtConf(model)).toEqual({});
+    for (const value of [['maxColumn'], null, 'maxColumn = 40', 40, true]) {
+      model.setMetadata('scalafmt', value);
+      expect(getScalafmtConf(model)).toEqual({});
+    }
   });
 });
 
@@ -71,6 +74,35 @@ describe('createFormatRequest', () => {
       ),
       conf: { maxColumn: 40 }
     });
+  });
+});
+
+describe('parseFormatResponse', () => {
+  it('reads almond format_response messages', () => {
+    expect(
+      parseFormatResponse({ key: 'a', initial_code: 'x', code: 'y' })
+    ).toEqual({ key: 'a', initial_code: 'x', code: 'y', error: null });
+    // almond omits the code field on errors
+    expect(
+      parseFormatResponse({ key: 'a', initial_code: 'x', error: 'oops' })
+    ).toEqual({ key: 'a', initial_code: 'x', code: null, error: 'oops' });
+  });
+
+  it('rejects malformed messages', () => {
+    for (const content of [
+      null,
+      undefined,
+      'a',
+      {},
+      { key: 'a' },
+      { key: 1, initial_code: 'x' },
+      { key: 'a', initial_code: null, code: 'y' }
+    ]) {
+      expect(parseFormatResponse(content)).toBeNull();
+    }
+    expect(
+      parseFormatResponse({ key: 'a', initial_code: 'x', code: 2, error: {} })
+    ).toEqual({ key: 'a', initial_code: 'x', code: null, error: null });
   });
 });
 
@@ -187,9 +219,33 @@ describe('applyFormatResponse', () => {
       applyFormatResponse(pending, {
         key,
         initial_code: 'val  x=1',
+        error: 'oops'
+      })
+    ).toBe('failed');
+    expect(cell.sharedModel.getSource()).toBe('val  x=1');
+  });
+
+  it('reports cells for which code is null as failed', () => {
+    const { pending, key, cell } = setup();
+    expect(
+      applyFormatResponse(pending, {
+        key,
+        initial_code: 'val  x=1',
         code: null
       })
     ).toBe('failed');
+    expect(cell.sharedModel.getSource()).toBe('val  x=1');
+  });
+
+  it('ignores responses for cells formatted from another code', () => {
+    const { pending, key, cell } = setup();
+    expect(
+      applyFormatResponse(pending, {
+        key,
+        initial_code: 'val  x=2',
+        code: 'val x = 2'
+      })
+    ).toBe('unknown');
     expect(cell.sharedModel.getSource()).toBe('val  x=1');
   });
 

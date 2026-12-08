@@ -13,7 +13,7 @@ import {
   createFormatRequest,
   FormatOutcome,
   getScalafmtConf,
-  IFormatResponseContent
+  parseFormatResponse
 } from './formatter';
 import { canFormat, isScalaNotebook } from './notebook';
 import { RequestOutcome, sendFormatRequest } from './request';
@@ -86,14 +86,28 @@ const plugin: JupyterFrontEndPlugin<void> = {
         stale: 0,
         unknown: 0
       };
+      // Why cells failed to be formatted
+      const errors: string[] = [];
       let outcome: RequestOutcome;
       try {
         outcome = await sendFormatRequest(
           kernel,
           createFormatRequest(kernel, pending, getScalafmtConf(panel.model)),
           content => {
-            const response = content as IFormatResponseContent;
-            counts[applyFormatResponse(pending, response)]++;
+            const response = parseFormatResponse(content);
+            if (!response) {
+              console.warn('Ignoring malformed format_response', content);
+            } else {
+              const outcome = applyFormatResponse(pending, response);
+              counts[outcome]++;
+              if (outcome === 'failed') {
+                console.warn(
+                  `scalafmt could not format cell ${response.key}` +
+                    (response.error ? `:\n${response.error}` : '')
+                );
+                errors.push(response.error ?? '');
+              }
+            }
             return pending.size === 0;
           }
         );
@@ -125,12 +139,26 @@ const plugin: JupyterFrontEndPlugin<void> = {
       counts.failed += pending.size;
 
       if (counts.failed > 0) {
+        // Show the error if it is the same for all the cells, like when the
+        // scalafmt configuration is invalid
+        const error =
+          errors.length === counts.failed &&
+          errors.every(error => error === errors[0])
+            ? errors[0].trim().split('\n')[0]
+            : '';
         Notification.warning(
-          trans._n(
-            'scalafmt could not format %1 cell',
-            'scalafmt could not format %1 cells',
-            counts.failed
-          ),
+          error
+            ? trans._n(
+                'scalafmt could not format %1 cell: %2',
+                'scalafmt could not format %1 cells: %2',
+                counts.failed,
+                error
+              )
+            : trans._n(
+                'scalafmt could not format %1 cell',
+                'scalafmt could not format %1 cells',
+                counts.failed
+              ),
           { autoClose: 5000 }
         );
       }

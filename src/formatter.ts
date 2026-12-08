@@ -20,8 +20,32 @@ export interface IFormatRequestContent extends JSONObject {
 export interface IFormatResponseContent {
   key: string;
   initial_code: string;
-  /** Formatted code, or `null` if scalafmt failed to format the cell. */
-  code: string | null;
+  /** Formatted code, missing or `null` if scalafmt failed to format the cell. */
+  code?: string | null;
+  /** Why scalafmt failed to format the cell, if known. */
+  error?: string | null;
+}
+
+/**
+ * Validate the content of a `format_response` message, returning `null` if
+ * it is malformed.
+ */
+export function parseFormatResponse(
+  content: unknown
+): IFormatResponseContent | null {
+  if (content === null || typeof content !== 'object') {
+    return null;
+  }
+  const { key, initial_code, code, error } = content as Record<string, unknown>;
+  if (typeof key !== 'string' || typeof initial_code !== 'string') {
+    return null;
+  }
+  return {
+    key,
+    initial_code,
+    code: typeof code === 'string' ? code : null,
+    error: typeof error === 'string' ? error : null
+  };
 }
 
 /**
@@ -111,7 +135,7 @@ export function applyFormatResponse(
   if (entry.model.isDisposed) {
     return 'unknown';
   }
-  if (response.code === null || response.code === undefined) {
+  if (typeof response.code !== 'string') {
     return 'failed';
   }
   const shared = entry.model.sharedModel;
