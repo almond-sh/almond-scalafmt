@@ -15,26 +15,11 @@ import {
   getScalafmtConf,
   IFormatResponseContent
 } from './formatter';
+import { isScalaNotebook } from './notebook';
 
 namespace CommandIDs {
   export const formatSelectedCells = 'almond:scalafmt-current-cell';
   export const formatAllCells = 'almond:scalafmt-all-cells';
-}
-
-/**
- * Whether the notebook runs a Scala kernel (or if we can't tell yet).
- */
-function isScalaNotebook(panel: NotebookPanel): boolean {
-  const model = panel.model;
-  if (!model || !panel.sessionContext.session?.kernel) {
-    return false;
-  }
-  const languageInfo = model.getMetadata('language_info') as
-    { name?: string } | undefined;
-  const kernelSpec = model.getMetadata('kernelspec') as
-    { language?: string } | undefined;
-  const language = languageInfo?.name ?? kernelSpec?.language;
-  return language === undefined || language.toLowerCase() === 'scala';
 }
 
 /**
@@ -64,7 +49,11 @@ const plugin: JupyterFrontEndPlugin<void> = {
 
     const isEnabled = (): boolean => {
       const panel = getCurrentNotebook();
-      return panel !== null && isScalaNotebook(panel);
+      return (
+        panel !== null &&
+        !!panel.sessionContext.session?.kernel &&
+        isScalaNotebook(panel)
+      );
     };
 
     async function formatCells(
