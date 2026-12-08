@@ -93,7 +93,8 @@ export function createFormatRequest(
 }
 
 /**
- * Apply a `format_response` to the matching pending cell.
+ * Apply a `format_response` to the matching pending cell, and remove that
+ * cell from `pending`.
  *
  * The cell is left untouched if it was deleted, made read-only, or if its
  * code changed, since the request was sent.
@@ -103,22 +104,25 @@ export function applyFormatResponse(
   response: IFormatResponseContent
 ): FormatOutcome {
   const entry = pending.get(response.key);
-  if (
-    !entry ||
-    response.initial_code !== entry.source ||
-    entry.model.isDisposed
-  ) {
+  if (!entry || response.initial_code !== entry.source) {
+    return 'unknown';
+  }
+  pending.delete(response.key);
+  if (entry.model.isDisposed) {
     return 'unknown';
   }
   if (response.code === null || response.code === undefined) {
     return 'failed';
   }
   const shared = entry.model.sharedModel;
-  if (shared.getSource() !== entry.source || !isEditable(entry.model)) {
-    return 'stale';
-  }
-  if (response.code === entry.source) {
+  const current = shared.getSource();
+  if (current === response.code) {
+    // Already formatted, possibly by an earlier request still running
+    // when this one was sent
     return 'unchanged';
+  }
+  if (current !== entry.source || !isEditable(entry.model)) {
+    return 'stale';
   }
   // Single transaction, so that this can be undone in one step
   shared.setSource(response.code);

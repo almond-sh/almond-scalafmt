@@ -94,6 +94,38 @@ describe('applyFormatResponse', () => {
     expect(cell.sharedModel.getSource()).toBe('val x = 1');
   });
 
+  it('reports cells scalafmt left as is as unchanged', () => {
+    const { pending, key, cell } = setup();
+    expect(
+      applyFormatResponse(pending, {
+        key,
+        initial_code: 'val  x=1',
+        code: 'val  x=1'
+      })
+    ).toBe('unchanged');
+    expect(cell.sharedModel.getSource()).toBe('val  x=1');
+  });
+
+  it('removes handled cells from the pending ones', () => {
+    const { pending, key, cell } = setup();
+    const response = { key, initial_code: 'val  x=1', code: 'val x = 1' };
+    expect(applyFormatResponse(pending, response)).toBe('formatted');
+    expect(pending.has(key)).toBe(false);
+    // A duplicate response is ignored
+    expect(applyFormatResponse(pending, response)).toBe('unknown');
+    expect(cell.sharedModel.getSource()).toBe('val x = 1');
+  });
+
+  it('does not report cells already formatted in the meantime as edited', () => {
+    // Two overlapping requests for the same cell
+    const { pending: first, key, cell } = setup();
+    const second = collectCells([cell]);
+    const response = { key, initial_code: 'val  x=1', code: 'val x = 1' };
+    expect(applyFormatResponse(first, response)).toBe('formatted');
+    expect(applyFormatResponse(second, response)).toBe('unchanged');
+    expect(cell.sharedModel.getSource()).toBe('val x = 1');
+  });
+
   it('leaves cells edited in the meantime untouched', () => {
     const { pending, key, cell } = setup();
     cell.sharedModel.setSource('val  x=2');
