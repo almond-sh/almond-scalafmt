@@ -12,7 +12,7 @@
     ],
     "homepage": "https://github.com/almond-sh/almond-scalafmt",
     "bugs": {
-        "url": "https://github.com/almond-sh/almond-scalafmt/issues"
+        "url": "https://github.com/almond-sh/almond/issues"
     },
     "license": "BSD-3-Clause",
     "author": "Alex Archambault",
