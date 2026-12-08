@@ -47,14 +47,13 @@ const plugin: JupyterFrontEndPlugin<void> = {
       return panel !== null && panel === app.shell.currentWidget ? panel : null;
     };
 
-    const isEnabled = (): boolean => {
+    const isVisible = (): boolean => {
       const panel = getCurrentNotebook();
-      return (
-        panel !== null &&
-        !!panel.sessionContext.session?.kernel &&
-        isScalaNotebook(panel)
-      );
+      return panel !== null && isScalaNotebook(panel);
     };
+
+    const isEnabled = (): boolean =>
+      isVisible() && !!getCurrentNotebook()?.sessionContext.session?.kernel;
 
     async function formatCells(
       panel: NotebookPanel,
@@ -128,6 +127,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
       label: trans.__('Format Selected Cells with scalafmt'),
       caption: trans.__('Format the selected code cells with scalafmt'),
       isEnabled,
+      isVisible,
       describedBy: { args: {} },
       execute: () => {
         const panel = getCurrentNotebook();
@@ -148,6 +148,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
         'Format all the code cells of the notebook with scalafmt'
       ),
       isEnabled,
+      isVisible,
       describedBy: { args: {} },
       execute: () => {
         const panel = getCurrentNotebook();
