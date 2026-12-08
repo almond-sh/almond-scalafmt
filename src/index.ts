@@ -16,6 +16,7 @@ import {
   IFormatResponseContent
 } from './formatter';
 import { canFormat, isScalaNotebook } from './notebook';
+import { RequestOutcome, sendFormatRequest } from './request';
 
 namespace CommandIDs {
   export const formatSelectedCells = 'almond:scalafmt-current-cell';
@@ -85,27 +86,43 @@ const plugin: JupyterFrontEndPlugin<void> = {
         stale: 0,
         unknown: 0
       };
+      let outcome: RequestOutcome;
       try {
-        // Throws if the kernel is dead or disposed
-        const future = kernel.sendShellMessage(
+        outcome = await sendFormatRequest(
+          kernel,
           createFormatRequest(kernel, pending, getScalafmtConf(panel.model)),
-          true,
-          true
-        );
-        future.onIOPub = msg => {
-          if ((msg.header.msg_type as string) === 'format_response') {
-            const response = msg.content as unknown as IFormatResponseContent;
+          content => {
+            const response = content as IFormatResponseContent;
             counts[applyFormatResponse(pending, response)]++;
+            return pending.size === 0;
           }
-        };
-        await future.done;
+        );
       } catch (reason) {
+        if (panel.isDisposed) {
+          return;
+        }
         console.error('scalafmt request failed', reason);
         Notification.error(trans.__('Formatting with scalafmt failed'), {
           autoClose: 5000
         });
         return;
       }
+
+      if (panel.isDisposed) {
+        return;
+      }
+      const responseCount = Object.values(counts).reduce((a, b) => a + b, 0);
+      if (outcome === 'no-reply' && responseCount === 0) {
+        Notification.error(
+          trans.__(
+            'scalafmt did not respond in time. Formatting requires almond >= 0.10.8, with scalafmt enabled.'
+          ),
+          { autoClose: 10000 }
+        );
+        return;
+      }
+      // Cells that got no response (left in pending)
+      counts.failed += pending.size;
 
       if (counts.failed > 0) {
         Notification.warning(
