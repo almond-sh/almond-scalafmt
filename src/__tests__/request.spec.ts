@@ -141,6 +141,25 @@ describe('sendFormatRequest', () => {
     expect(future.isDisposed).toBe(true);
   });
 
+  it('completes once the kernel replied and is idle, even if some responses are missing', async () => {
+    const { future, kernel, responses, onResponse, msg } = setup(2);
+    let outcome: string | undefined;
+    void sendFormatRequest(kernel, msg, onResponse).then(o => {
+      outcome = o;
+    });
+    future.iopub('status', { execution_state: 'busy' });
+    future.iopub('format_response', { key: 'a' });
+    future.reply();
+    await flush();
+    expect(outcome).toBeUndefined();
+    future.iopub('status', { execution_state: 'idle' });
+    // No need to wait for the grace period
+    await flush();
+    expect(outcome).toBe('done');
+    expect(responses).toHaveLength(1);
+    expect(future.isDisposed).toBe(true);
+  });
+
   it('gives up if the kernel becomes idle without replying', async () => {
     const { future, kernel, onResponse, msg } = setup(1);
     const result = sendFormatRequest(kernel, msg, onResponse, { grace: 500 });
