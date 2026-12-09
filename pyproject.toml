@@ -40,7 +40,7 @@ fields = ["description", "authors", "urls", "keywords"]
 
 [tool.hatch.build.targets.sdist]
 artifacts = ["almond_scalafmt/labextension"]
-exclude = [".github", "binder"]
+exclude = [".github", "binder", "demo"]
 
 [tool.hatch.build.targets.wheel.shared-data]
 "almond_scalafmt/labextension" = "share/jupyter/labextensions/@almond-sh/scalafmt"
