@@ -6,7 +6,7 @@
 
 JupyterLab extension to format the code cells of [almond](https://almond.sh) Scala notebooks with [scalafmt](https://scalameta.org/scalafmt).
 
-![Demo](https://github.com/almond-sh/almond-scalafmt/raw/main/demo.gif)
+<video src="https://github.com/almond-sh/almond-scalafmt/raw/main/demo.mp4" controls autoplay loop muted playsinline></video>
 
 ## Requirements
 
