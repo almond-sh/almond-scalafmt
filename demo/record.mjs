@@ -31,7 +31,7 @@ const { values: opts } = parseArgs({
     ffmpeg: { type: 'string', default: 'ffmpeg' },
     out: { type: 'string', default: repoRoot },
     name: { type: 'string', default: 'demo' },
-    formats: { type: 'string', default: 'mp4' },
+    formats: { type: 'string', default: 'mp4,gif' },
     theme: { type: 'string', default: 'light' },
     width: { type: 'string', default: '760' },
     height: { type: 'string', default: '600' },

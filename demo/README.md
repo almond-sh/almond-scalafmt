@@ -1,15 +1,16 @@
 # Demo recording
 
-The demo video shown in the README (`demo.mp4` at the root of the repository) is
-recorded from a real JupyterLab running this extension and an [almond](https://almond.sh) kernel,
-using [`record.mjs`](record.mjs) with [Playwright](https://playwright.dev) and ffmpeg (following the
-same approach as [Almond's website demos](https://github.com/almond-sh/almond/tree/main/docs/website/demos)).
+The demo animation shown in the README (`demo.gif`, along with `demo.mp4`, at the root of the
+repository) is recorded from a real JupyterLab running this extension and an
+[almond](https://almond.sh) kernel, using [`record.mjs`](record.mjs) with
+[Playwright](https://playwright.dev) and ffmpeg (following the same approach as
+[Almond's website demos](https://github.com/almond-sh/almond/tree/main/docs/website/demos)).
 
 ## Recording
 
 [`record.sh`](record.sh) installs a released version of Almond in a temporary directory
 (`ALMOND_VERSION`, `0.15.0` by default), runs JupyterLab with the extension from this repository,
-and writes `demo.mp4` to the repository root:
+and writes `demo.mp4` and `demo.gif` to the repository root:
 
 ```sh
 demo/record.sh
