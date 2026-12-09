@@ -6,7 +6,7 @@
 
 JupyterLab extension to format the code cells of [almond](https://almond.sh) Scala notebooks with [scalafmt](https://scalameta.org/scalafmt).
 
-https://github.com/user-attachments/assets/1037046b-1952-4351-825e-9a4e5caf52ae
+![Demo](demo.webp)
 
 ## Requirements
 

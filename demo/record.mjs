@@ -31,7 +31,7 @@ const { values: opts } = parseArgs({
     ffmpeg: { type: 'string', default: 'ffmpeg' },
     out: { type: 'string', default: repoRoot },
     name: { type: 'string', default: 'demo' },
-    formats: { type: 'string', default: 'mp4' },
+    formats: { type: 'string', default: 'webp' },
     theme: { type: 'string', default: 'light' },
     width: { type: 'string', default: '760' },
     height: { type: 'string', default: '600' },
@@ -47,7 +47,7 @@ const { values: opts } = parseArgs({
 if (opts.help || !opts['jupyter-cmd']) {
   console.error(
     'Usage: node record.mjs --jupyter-cmd <shell command starting JupyterLab> [options]\n' +
-      'Options: --port --kernel --chrome --ffmpeg --out --name --formats (mp4,webm,gif,png)\n' +
+      'Options: --port --kernel --chrome --ffmpeg --out --name --formats (webp,mp4,webm,gif,png)\n' +
       '         --theme (light|dark) --width --height --scale --fps --char-delay --max-idle --keep-frames'
   );
   process.exit(opts.help ? 0 : 1);
@@ -287,6 +287,11 @@ function encode(framesDir, duration, crop, outBase) {
   ];
   const cropF = `crop=${crop.w}:${crop.h}:${crop.x}:${crop.y}`;
   const outputs = {
+    webp: [
+      '-vf', `${cropF},fps=15,scale=iw/2:-1:flags=lanczos`,
+      '-c:v', 'libwebp_anim', '-preset', 'text', '-quality', '80', '-compression_level', '6',
+      '-loop', '0',
+    ],
     mp4: [
       '-vf', `${cropF},fps=${fps},format=yuv420p`,
       '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '26', '-tune', 'animation',
