@@ -23,15 +23,18 @@ No JupyterLab rebuild (nor Node.js) is needed: the extension ships prebuilt.
 
 ## Usage
 
-When a Scala notebook is open, this extension adds two commands under the **Scala** category:
+### Commands
 
-- **Format Selected Cells with scalafmt** (`almond:scalafmt-current-cell`) — formats the active cell or all selected code cells; also available in the right-click context menu of code cells
-- **Format All Code Cells with scalafmt** (`almond:scalafmt-all-cells`) — formats all code cells in the notebook
+When a Scala notebook is active in the main area, this extension provides two commands under the **Scala** category of the command palette (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> on macOS; search for `scalafmt`):
 
-Both commands can be found in the command palette (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> on macOS) by typing `scalafmt`.
-Keyboard shortcuts can be assigned to them in _Settings > Settings Editor > Keyboard Shortcuts_.
+| Command                                 | Command ID                     | Available in                            | Description                                                                                |
+| --------------------------------------- | ------------------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **Format Selected Cells with scalafmt** | `almond:scalafmt-current-cell` | Command palette, code cell context menu | Formats the active code cell, or all selected code cells when multiple cells are selected. |
+| **Format All Code Cells with scalafmt** | `almond:scalafmt-all-cells`    | Command palette                         | Formats all code cells in the current notebook.                                            |
 
-The commands are hidden in non-Scala notebooks and disabled when the notebook is read-only or has no running kernel.
+Both commands are hidden in non-Scala notebooks and disabled when the notebook is read-only or has no running kernel.
+
+No keyboard shortcuts are bound by default. You can assign shortcuts to either command in _Settings > Settings Editor > Keyboard Shortcuts_ (search for `scalafmt`), or via the JSON Settings Editor using the command IDs above (for example, with selector `.jp-Notebook`).
 
 ### Features
 
