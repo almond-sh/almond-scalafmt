@@ -11,7 +11,7 @@ JupyterLab extension to format the code cells of [almond](https://almond.sh) Sca
 ## Requirements
 
 - JupyterLab >= `4.0`
-- [almond](https://github.com/almond-sh/almond) >= `0.10.8` with scalafmt enabled (enabled by default; disabled when installing the kernel with `--scalafmt=false`)
+- [almond](https://github.com/almond-sh/almond) >= `0.15.0` with scalafmt enabled (enabled by default; disabled when installing the kernel with `--scalafmt=false`)
 
 ## Install
 

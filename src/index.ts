@@ -151,7 +151,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
       if (outcome === 'no-reply' && responseCount === 0) {
         Notification.error(
           trans.__(
-            'scalafmt did not respond in time. Formatting requires almond >= 0.10.8, with scalafmt enabled.'
+            'scalafmt did not respond in time. Formatting requires almond >= 0.15.0, with scalafmt enabled.'
           ),
           { autoClose: 10000 }
         );
