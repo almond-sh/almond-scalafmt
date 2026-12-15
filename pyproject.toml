@@ -72,6 +72,13 @@ build_dir = "almond_scalafmt/labextension"
 version_cmd = "hatch version"
 
 [tool.jupyter-releaser.hooks]
+# extract-changelog runs the release notes through mdformat, which doesn't
+# align Markdown tables, so the changelog would fail `jlpm prettier:check`
+after-extract-changelog = [
+    "python -m pip install 'jupyter-builder>=1.2.0,<2'",
+    "jlpm",
+    "jlpm exec prettier --write CHANGELOG.md"
+]
 before-build-npm = [
     "python -m pip install 'jupyter-builder>=1.2.0,<2'",
     "jlpm",
