@@ -59,17 +59,17 @@ This release makes formatting more reliable. It works while cells are running, u
 
 Dependabot bumps to `yarn.lock`, in the root project and in `ui-tests/`:
 
-| Package | Update | PRs |
-| ------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dompurify` | 3.4.16 → 3.5.1 | [#27](https://github.com/almond-sh/almond-scalafmt/pull/27), [#32](https://github.com/almond-sh/almond-scalafmt/pull/32), [#22](https://github.com/almond-sh/almond-scalafmt/pull/22) (ui-tests), [#31](https://github.com/almond-sh/almond-scalafmt/pull/31) (ui-tests) |
-| `ws` | 8.22.0 → 8.23.1 | [#34](https://github.com/almond-sh/almond-scalafmt/pull/34) |
-| `cross-spawn` | 7.0.6 → 7.1.2 | [#30](https://github.com/almond-sh/almond-scalafmt/pull/30) |
-| `source-map-js` | 1.2.1 → 1.2.2 | [#29](https://github.com/almond-sh/almond-scalafmt/pull/29), [#20](https://github.com/almond-sh/almond-scalafmt/pull/20) (ui-tests) |
-| `fast-uri` | 3.1.8 → 3.1.9 | [#23](https://github.com/almond-sh/almond-scalafmt/pull/23), [#28](https://github.com/almond-sh/almond-scalafmt/pull/28) (ui-tests) |
-| `undici` | 8.11.2 → 8.12.3 | [#25](https://github.com/almond-sh/almond-scalafmt/pull/25) |
-| `postcss-selector-parser` | 6.1.4 → 6.1.5 | [#24](https://github.com/almond-sh/almond-scalafmt/pull/24) |
-| `handlebars` | 4.7.9 → 4.7.10 | [#21](https://github.com/almond-sh/almond-scalafmt/pull/21) |
-| `shell-quote` | 1.10.0 → 1.12.0 | [#19](https://github.com/almond-sh/almond-scalafmt/pull/19) |
+| Package                   | Update          | PRs                                                                                                                                                                                                                                                                      |
+| ------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `dompurify`               | 3.4.16 → 3.5.1  | [#27](https://github.com/almond-sh/almond-scalafmt/pull/27), [#32](https://github.com/almond-sh/almond-scalafmt/pull/32), [#22](https://github.com/almond-sh/almond-scalafmt/pull/22) (ui-tests), [#31](https://github.com/almond-sh/almond-scalafmt/pull/31) (ui-tests) |
+| `ws`                      | 8.22.0 → 8.23.1 | [#34](https://github.com/almond-sh/almond-scalafmt/pull/34)                                                                                                                                                                                                              |
+| `cross-spawn`             | 7.0.6 → 7.1.2   | [#30](https://github.com/almond-sh/almond-scalafmt/pull/30)                                                                                                                                                                                                              |
+| `source-map-js`           | 1.2.1 → 1.2.2   | [#29](https://github.com/almond-sh/almond-scalafmt/pull/29), [#20](https://github.com/almond-sh/almond-scalafmt/pull/20) (ui-tests)                                                                                                                                      |
+| `fast-uri`                | 3.1.8 → 3.1.9   | [#23](https://github.com/almond-sh/almond-scalafmt/pull/23), [#28](https://github.com/almond-sh/almond-scalafmt/pull/28) (ui-tests)                                                                                                                                      |
+| `undici`                  | 8.11.2 → 8.12.3 | [#25](https://github.com/almond-sh/almond-scalafmt/pull/25)                                                                                                                                                                                                              |
+| `postcss-selector-parser` | 6.1.4 → 6.1.5   | [#24](https://github.com/almond-sh/almond-scalafmt/pull/24)                                                                                                                                                                                                              |
+| `handlebars`              | 4.7.9 → 4.7.10  | [#21](https://github.com/almond-sh/almond-scalafmt/pull/21)                                                                                                                                                                                                              |
+| `shell-quote`             | 1.10.0 → 1.12.0 | [#19](https://github.com/almond-sh/almond-scalafmt/pull/19)                                                                                                                                                                                                              |
 
 ### Contributors to this release
 
